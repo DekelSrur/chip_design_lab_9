@@ -30,10 +30,15 @@
   "accessibility.signals.terminalCommandFailed": {"sound": "off"},
   "accessibility.signals.terminalQuickFix": {"sound": "off"},
   "accessibility.signals.taskFailed": {"sound": "off"},
-  "accessibility.signals.taskCompleted": {"sound": "off"},
-  "terminal.integrated.enableBell": false,
+  "accessibility.signals.taskCompleted": {
+    "sound": "off"
+  },
   "terminal.integrated.env.osx": {
     "PATH": "/opt/homebrew/bin:/usr/local/bin:${env:PATH}",
   "verilog.linting.path": "/opt/homebrew/bin/",
-  }
+  },
+  "accessibility.signals.terminalBell": {
+    "sound": "off"
+  },
+  "terminal.integrated.enableVisualBell": false
 }
