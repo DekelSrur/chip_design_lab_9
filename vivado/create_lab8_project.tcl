@@ -1,19 +1,19 @@
-# create_lab8_project.tcl - creates (or updates) the Lab 8 Vivado project: <repo>/vivado/lab_9.xpr
+# create_lab8_project.tcl - creates (or updates) the Lab 8 Vivado project: <repo>/vivado/lab_8.xpr
 #
-# The sources are REFERENCED from the repo (src/, constr/, tb/), not copied into the project,
+# The sources are REFERENCED from the repo (src/, mem/, constr/, tb/), not copied into the project,
 # so a "git pull" updates them in Vivado as well.
 # Vivado does not scan the folders by itself: after a new file was added to src/ or tb/
 # (or a file was deleted), run this script again - it adds only the missing files
 # and removes files that no longer exist on disk. Nothing else in the project changes.
 #
 # Usage (Vivado Tcl console, from any folder):
-#   source C:/Users/<user>/chip_design_course/chip_design_lab_9/vivado/create_lab8_project.tcl
+#   source C:/Users/<user>/chip_design_course/chip_design_lab_8/vivado/create_lab8_project.tcl
 # or from a terminal in the repo folder:
 #   vivado -mode batch -source vivado/create_lab8_project.tcl
 
 set script_dir [file dirname [file normalize [info script]]]
 set root       [file normalize [file join $script_dir ..]]
-set proj_name  lab_9
+set proj_name  lab_8
 set part       xc7a100tcsg324-1                      ;# Nexys A7-100T (same part as Labs 5-7)
 set xpr        [file join $script_dir $proj_name.xpr]
 
@@ -58,6 +58,11 @@ proc remove_deleted {fileset} {
 
 # --- design sources: every .sv in src/ ---
 foreach f [lsort [glob -nocomplain [file join $root src *.sv]]] {
+    add_missing sources_1 $f
+}
+# --- ROM contents: every .mem in mem/ (read by rom.sv with $readmemh, by file name only).
+# As project files they are found by synthesis and copied by Vivado to the simulation folder.
+foreach f [lsort [glob -nocomplain [file join $root mem *.mem]]] {
     add_missing sources_1 $f
 }
 remove_deleted sources_1
