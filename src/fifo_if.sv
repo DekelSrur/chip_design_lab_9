@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 
-// fifo_if - sequencer <-> async FIFO <-> fifo_rgf (Lab 9)
-// One pixel {R,G,B} per entry: the sequencer unpacks the ROM words and pushes one pixel per cycle.
+// fifo_if - img_reader -> async FIFO -> sequencer, thresholds / status <-> fifo_rgf (Lab 9)
+// One pixel {R,G,B} per entry: img_reader unpacks the ROM words and pushes one pixel per cycle.
 // The FIFO takes this interface twice: fifo_wr (wr_clk domain) and fifo_rd (rd_clk domain).
 interface fifo_if
     import pkg_sys::*;
@@ -30,9 +30,14 @@ modport fifo_rd (                       // async FIFO, read side
     output rd_data, empty, underflow, rd_level
 );
 
-modport sequencer (                     // pushes pixels (write side), pops pixels (read side)
-    output wr_en, wr_data, rd_en,
-    input  rd_data, full, almost_full, almost_empty, empty, overflow, underflow
+modport writer (                        // img_reader: pushes pixels (write side)
+    output wr_en, wr_data,
+    input  full, almost_full, almost_empty, overflow
+);
+
+modport sequencer (                     // pops pixels (read side); overflow for img_error (same clk in Lab 9)
+    output rd_en,
+    input  rd_data, empty, underflow, overflow
 );
 
 modport fifo_rgf (                      // FIFO_CFG thresholds out, FIFO_STATUS in
