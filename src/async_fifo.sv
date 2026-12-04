@@ -100,17 +100,18 @@ sync_ndff #(
 assign wr_ptr_sync_bin = gray2bin(wr_ptr_sync_gray);   // combinational, no extra FF
 
 
-////Flags: full / almost_full / almost_empty / level (wclk), empty (rclk)////
+////Flags: full / almost_full / almost_empty / wr_level (wclk), empty / rd_level (rclk)////
 always_comb begin : flow_ctrl
     
     // write side flags
-    wr_bus.level = wr_ptr_bin - rd_ptr_sync_bin;     
+    wr_bus.wr_level = wr_ptr_bin - rd_ptr_sync_bin;     
     wr_bus.full = (rd_ptr_sync_bin[FIFO_ADDR] != wr_ptr_bin[FIFO_ADDR]) && (rd_ptr_sync_bin[FIFO_ADDR-1:0] == wr_ptr_bin[FIFO_ADDR-1:0]); // full if the wrap bit is different and the rest of the bits are equal
-    wr_bus.almost_empty = (wr_bus.level <= (FIFO_ADDR+1)'(wr_bus.almost_empty_threshold));
-    wr_bus.almost_full = (wr_bus.level >= (FIFO_ADDR+1)'(wr_bus.almost_full_threshold));
+    wr_bus.almost_empty = (wr_bus.wr_level <= (FIFO_ADDR+1)'(wr_bus.almost_empty_threshold));
+    wr_bus.almost_full = (wr_bus.wr_level >= (FIFO_ADDR+1)'(wr_bus.almost_full_threshold));
     wr_bus.overflow = wr_bus.wr_en && wr_bus.full;
 
     // read side flags
+    rd_bus.rd_level = wr_ptr_sync_bin - rd_ptr_bin;   // read-side level (for fifo_rgf in the read clock domain)
     rd_bus.empty = (rd_ptr_bin == wr_ptr_sync_bin);  
     rd_bus.underflow = rd_bus.rd_en && rd_bus.empty;
 end

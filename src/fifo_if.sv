@@ -11,22 +11,23 @@ interface fifo_if
 logic                   wr_en;                                          // push wr_data
 logic [FIFO_WIDTH-1:0]  wr_data;                                        // {R, G, B} of one pixel
 logic                   full, almost_full, almost_empty, overflow;      // write-side flags (vs the synchronized read pointer)
-logic [FIFO_ADDR:0]     level;                                          // entries as seen by the write side (0..FIFO_DEPTH)
+logic [FIFO_ADDR:0]     wr_level;                                       // write-side level: entries as seen by the write side (0..FIFO_DEPTH)
 logic [FIFO_ADDR-1:0]   almost_full_threshold, almost_empty_threshold;  // from fifo_rgf (FIFO_CFG)
 
 // read side (rd_clk)
 logic                   rd_en;                                          // pop rd_data
 logic [FIFO_WIDTH-1:0]  rd_data;                                        // oldest pixel (show-ahead)
 logic                   empty, underflow;                               // read-side flags (vs the synchronized write pointer)
+logic [FIFO_ADDR:0]     rd_level;                                       // read-side level: entries as seen by the read side (0..FIFO_DEPTH)
 
 modport fifo_wr (                       // async FIFO, write side
     input  wr_en, wr_data, almost_full_threshold, almost_empty_threshold,
-    output full, almost_full, almost_empty, level, overflow
+    output full, almost_full, almost_empty, wr_level, overflow
 );
 
 modport fifo_rd (                       // async FIFO, read side
     input  rd_en,
-    output rd_data, empty, underflow
+    output rd_data, empty, underflow, rd_level
 );
 
 modport sequencer (                     // pushes pixels (write side), pops pixels (read side)
@@ -36,7 +37,7 @@ modport sequencer (                     // pushes pixels (write side), pops pixe
 
 modport fifo_rgf (                      // FIFO_CFG thresholds out, FIFO_STATUS in
     output almost_full_threshold, almost_empty_threshold,
-    input  level, full, empty, almost_full, almost_empty, overflow, underflow
+    input  wr_level, rd_level, full, empty, almost_full, almost_empty, overflow, underflow
 );
 
 endinterface
