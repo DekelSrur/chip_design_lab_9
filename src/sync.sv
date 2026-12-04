@@ -1,53 +1,24 @@
 `timescale 1ns/1ps
 
+//sync - 2-FF synchronizers for the asynchronous UART input pins
 module sync(
     input logic clk,
-    input logic cpu_resetn,
-    input logic uart_cts,
-    input logic uart_rxd,
-    input logic sw_rst,
+    input logic rst_n,                      //synchronized reset (hw_rst_n from rst_sync)
+    input logic uart_cts,                   //serial line from the PC (asynchronous)
+    input logic uart_rxd,                   //flow control from the PC (asynchronous)
 
-    output logic hw_rst_n,
-    output logic rst_n,
-    output logic cts_s,
-    output logic rxd_s 
+    output logic cts_s,                     //uart_rxd, synchronized to clk
+    output logic rxd_s                      //uart_cts, synchronized to clk 
 );
 
-//reset syncroniser
-    logic [1:0] rst_ff = 2'b00;
+//reset value 1: the uart line is idle high, and cts = 1 means "PC not ready",
+//so nothing is received or sent until the lines were really sampled
+    logic [1:0] rxd_ff;
+    logic [1:0] cts_ff;
 
-    always_ff @(posedge clk or negedge cpu_resetn) begin
-        if (!cpu_resetn)
-            rst_ff <= 2'b00;            
-        else
-            rst_ff <= {rst_ff[0], 1'b1};
-    end        
-
-    assign hw_rst_n = rst_ff[1];
-
-//system reset: same as the hardware reset, plus a synchronous restart on sw_rst
-    logic [1:0] sys_rst_ff;
-
-    always_ff @(posedge clk or negedge cpu_resetn) begin
-        if (!cpu_resetn)
-            sys_rst_ff <= 2'b00;
-        else if (sw_rst)
-            sys_rst_ff <= 2'b00;            //registered, so rst_n is glitch-free
-        else
-            sys_rst_ff <= {sys_rst_ff[0], 1'b1};
-    end
-
-    assign rst_n = sys_rst_ff[1];
-
-//uart rx line
-    logic [1:0] rxd_ff = 2'b11;
-
-//uart cts line: 1 = "PC not ready", so nothing is sent until the line was really sampled
-    logic [1:0] cts_ff = 2'b11;
-
-    always_ff @(posedge clk or negedge cpu_resetn) begin
-        if(!cpu_resetn) begin
-            rxd_ff  <= 2'b11;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            rxd_ff <= 2'b11;
             cts_ff <= 2'b11;
         end
         else begin
