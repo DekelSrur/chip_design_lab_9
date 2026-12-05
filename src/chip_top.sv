@@ -8,7 +8,7 @@ module chip_top
  #(
     parameter CLKS_PER_BIT = pkg_sys::CLKS_PER_BIT    //from package
 )(
-    input logic clk, clk_ROM,
+    input logic clk,
     input logic cpu_resetn,
     input logic uart_rxd,                   //serial line from the PC
     input logic uart_cts,                   //flow control from the PC, 0 = PC can recevie
@@ -137,7 +137,7 @@ module chip_top
 
 //the same interface is connected twice: pixel side (seq_bus) and thresholds / status side (params_bus)
     seq_tx_img_fifo u_fifo (
-        .clk1(clk), .clk2(clk_ROM), .rst_n(rst_n),
+        .clk1(clk), .clk2(clk), .rst_n(rst_n),
         .seq_bus(fifo_bus), .params_bus(fifo_bus)
     );
 
