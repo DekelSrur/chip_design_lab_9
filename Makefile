@@ -4,6 +4,6 @@ TOP := chip_top
 TB := tb_chip_top
 
 # Package compile order (a package must come after any package it imports)
-SRC_PKG := src/pkg_sys.sv src/pkg_rgf.sv
+SRC_PKG := src/pkg_sys.sv src/pkg_rgf.sv src/pkg_msg.sv
 
 include ../vscode-fpga/tools/common.mk

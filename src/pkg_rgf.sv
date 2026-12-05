@@ -92,6 +92,7 @@ package pkg_rgf;
                 IMG_CTRL      = 'h0008,
                 FIFO_CFG      = 'h000C,
                 FIFO_STATUS   = 'h0010,
+                PARSE_ERR_CNT = 'h0014,
                 RX_PKT_CNT    = 'h0018,
                 TX_PKT_CNT    = 'h001C,
                 COLOR_MSG_CNT = 'h0020,
