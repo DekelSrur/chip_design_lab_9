@@ -28,14 +28,14 @@ module classifier
     output logic req_wen,               //write comand
     output logic req_ren,               //read command
 
-    //colour message 
-    output logic [BYTE-1:0] row_index, col_index, pixel_value,
-    output logic RGB_wr_en,
-
     //cnf_rgf
     output logic rx_pkt,                //any valid packet
     output logic color_msg,             //valid colur message
     output logic cfg_msg,               //valid write/read command
+
+    //colour message 
+    output logic [BYTE-1:0] row_index, col_index, pixel_value,
+    output logic RGB_wr_en,
 
     output logic parse_err_evt          //an invalid message was recieved
 );

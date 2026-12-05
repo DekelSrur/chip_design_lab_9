@@ -10,7 +10,7 @@ module cnt_rgf
 (
     input logic clk,
     input logic rst_n,
-    input logic rx_pkt, color_msg, cfg_msg,  // from parser
+    input logic rx_pkt, color_msg, cfg_msg,  // from classifier
     input logic tx_pkt,                      // from tx_fms
     rgf_bus_if.ro_slave bus                  // interface with addr_xbar
 );

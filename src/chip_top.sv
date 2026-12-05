@@ -24,24 +24,26 @@ module chip_top
     logic enable;                           //SYS_CTRL.enable
     logic rxd_s;                            //synchronized uart rx line
     logic cts_s;                            //synchronized uart cts line
- //rx path
+    logic arst_n;
+    logic soft_rst;
+    //rx path
     logic [BYTE-1:0] rx_byte;               //byte from RX_fsm (PHY)
     logic rx_ready;                         //1-cycle pulse: new byte
     logic rgb_wr_en, led_wr_en, led_cmd;    //parser to param_ctrl
     logic rx_pkt, color_msg, cfg_msg;       //classifier to cnt_rgf
 //requests from the PC: parser to classifier
-    parse_ctx_t nxt,                        //state and fields after this byte
-    opcode_t opcode,                        //the message that this byte completes
-    logic msg_valid,                        //this byte completes a legal message
-    logic parse_err,                        //this byte breaks a message
-    parse_ctx_t cur,                        //sampled state and fields, to the parser
+    parse_ctx_t nxt;                        //state and fields after this byte
+    opcode_t opcode;                        //the message that this byte completes
+    logic msg_valid;                        //this byte completes a legal message
+    logic parse_err;                        //this byte breaks a message
+    parse_ctx_t cur;                        //sampled state and fields, to the parser
       
 //requests from the PC: classifier to sequencer
-    opcode_t req_opcode,                    //last valid message type (held)
-    logic [ADDR_W-1:0] req_addr,            //register address{A2,A1,A0} (held)
-    logic [DATA_W-1:0] req_wdata,           //write data {DH1,DH0,DL1,DL0} (held)
-    logic req_wen,                          //write comand
-    logic req_ren,                          //read command
+    opcode_t req_opcode;                    //last valid message type (held)
+    logic [ADDR_W-1:0] req_addr;            //register address{A2,A1,A0} (held)
+    logic [DATA_W-1:0] req_wdata;           //write data {DH1,DH0,DL1,DL0} (held)
+    logic req_wen;                          //write comand
+    logic req_ren;                          //read command
 //register bus: sequencer (addr_xbar inside) to the RGFs
     rgf_bus_if img_bus ();
     rgf_bus_if fifo_rgf_bus ();
@@ -67,16 +69,16 @@ module chip_top
 
 //input conditioning
     sync u_sync (
-        .clk(clk), .cpu_resetn(cpu_resetn), .uart_rxd(uart_rxd), .uart_cts(uart_cts),
-        .sw_rst(sw_rst),
-        .hw_rst_n(hw_rst_n), .rst_n(rst_n), .rxd_s(rxd_s), .cts_s(cts_s)
+        .clk(clk), .rst_n(rst_n),
+        .uart_rxd(uart_rxd), .uart_cts(uart_cts),
+        .rxd_s(rxd_s), .cts_s(cts_s)
     );
 
 //reset synchronizer
     rst_sync u_rst_sync (
-        .clk(clk), .cpu_resetn(cpu_resetn),
-        .sw_rst(sw_rst),
-        .hw_rst_n(hw_rst_n), .rst_n(rst_n)
+        .clk(clk), 
+        .arst_n(arst_n), .soft_rst(soft_rst),
+        .rst_n(rst_n)
     );
 
 //uart rx: PHY and MAC
@@ -97,9 +99,8 @@ module chip_top
         .rx_ready(rx_ready),
         .nxt(nxt), .opcode(opcode), .msg_valid(msg_valid), .parse_err(parse_err), .cur(cur),
         .req_opcode(req_opcode), .req_addr(req_addr), .req_wdata(req_wdata), .req_wen(req_wen), .req_ren(req_ren),
-        .row_index(row_index), .col_index(xol_index), .pixel_value(pixel_value), .RGB_wr_en(RGB_wr_en), 
-        .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg),
-        .parse_err_evt(parse_err_evt)
+        .row_index(row_index), .col_index(col_index), .pixel_value(pixel_value), .RGB_wr_en(RGB_wr_en), 
+        .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg)
 
     );
 
