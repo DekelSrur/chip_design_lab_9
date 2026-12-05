@@ -27,21 +27,24 @@ module chip_top
  //rx path
     logic [BYTE-1:0] rx_byte;               //byte from RX_fsm (PHY)
     logic rx_ready;                         //1-cycle pulse: new byte
-    logic rgb_wr_en, led_wr_en, led_cmd;    //parser to param_ctrl
+    logic [BYTE-1:0] row_index, col_index, pixel_value; //colour message values (no consumer)
+    logic RGB_wr_en;                        //colour message strobe (no consumer)
     logic rx_pkt, color_msg, cfg_msg;       //classifier to cnt_rgf
+    logic parse_err_evt;                    //classifier to cnt_rgf, 1-cycle pulse: invalid message
 //requests from the PC: parser to classifier
-    parse_ctx_t nxt,                        //state and fields after this byte
-    opcode_t opcode,                        //the message that this byte completes
-    logic msg_valid,                        //this byte completes a legal message
-    logic parse_err,                        //this byte breaks a message
-    parse_ctx_t cur,                        //sampled state and fields, to the parser
-      
+    parse_ctx_t nxt;                        //state and fields after this byte
+    opcode_t opcode;                        //the message that this byte completes
+    logic msg_valid;                        //this byte completes a legal message
+    logic parse_err;                        //this byte breaks a message
+    parse_ctx_t cur;                        //sampled state and fields, to the parser
+
 //requests from the PC: classifier to sequencer
-    opcode_t req_opcode,                    //last valid message type (held)
-    logic [ADDR_W-1:0] req_addr,            //register address{A2,A1,A0} (held)
-    logic [DATA_W-1:0] req_wdata,           //write data {DH1,DH0,DL1,DL0} (held)
-    logic req_wen,                          //write comand
-    logic req_ren,                          //read command
+    opcode_t req_opcode;                    //last valid message type (held)
+    logic [ADDR_W-1:0] req_addr;            //register address{A2,A1,A0} (held)
+    logic [DATA_W-1:0] req_wdata;           //write data {DH1,DH0,DL1,DL0} (held)
+    logic req_wen;                          //write comand
+    logic req_ren;                          //read command
+    logic seq_busy;                         //sequencer is processing a request: to RX_fsm and uart_rts                //read command
 //register bus: sequencer (addr_xbar inside) to the RGFs
     rgf_bus_if img_bus ();
     rgf_bus_if fifo_rgf_bus ();
@@ -65,20 +68,23 @@ module chip_top
     logic tx_valid;                         //sequencer -> tx_fsm, 1-cycle pulse: tx_msg is ready
     logic msg_done;                         //tx_fsm -> sequencer, 1-cycle pulse: the 16 bytes were sent
 
-//input conditioning
+//master reset synchronizer: hardware reset (cpu_resetn only), used by sys_rgf and sync
+    rst_sync u_hw_rst_sync (
+        .clk(clk), .arst_n(cpu_resetn), .soft_rst(1'b0),
+        .rst_n(hw_rst_n)
+    );
+
+//system reset: the hardware reset, plus a synchronous restart on sw_rst
+    rst_sync u_sys_rst_sync (
+        .clk(clk), .arst_n(cpu_resetn), .soft_rst(sw_rst),
+        .rst_n(rst_n)
+    );
+
+//input synchronizers
     sync u_sync (
-        .clk(clk), .cpu_resetn(cpu_resetn), .uart_rxd(uart_rxd), .uart_cts(uart_cts),
-        .sw_rst(sw_rst),
-        .hw_rst_n(hw_rst_n), .rst_n(rst_n), .rxd_s(rxd_s), .cts_s(cts_s)
+        .clk(clk), .rst_n(hw_rst_n), .uart_rxd(uart_rxd), .uart_cts(uart_cts),
+        .rxd_s(rxd_s), .cts_s(cts_s)
     );
-
-//reset synchronizer
-    rst_sync u_rst_sync (
-        .clk(clk), .cpu_resetn(cpu_resetn),
-        .sw_rst(sw_rst),
-        .hw_rst_n(hw_rst_n), .rst_n(rst_n)
-    );
-
 //uart rx: PHY and MAC
     RX_fsm #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_rx_fsm (
         .clk(clk), .rst_n(rst_n), .rx(rxd_s), .seq_busy(seq_busy),
@@ -87,7 +93,6 @@ module chip_top
 
 // parser: RX -> parser -> classifier
     parser u_parser (
-        .clk(clk), .rst_n(rst_n), 
         .rx_byte(rx_byte), .cur(cur),
         .nxt(nxt), .opcode(opcode), .msg_valid(msg_valid), .parse_err(parse_err)
     );
@@ -97,7 +102,7 @@ module chip_top
         .rx_ready(rx_ready),
         .nxt(nxt), .opcode(opcode), .msg_valid(msg_valid), .parse_err(parse_err), .cur(cur),
         .req_opcode(req_opcode), .req_addr(req_addr), .req_wdata(req_wdata), .req_wen(req_wen), .req_ren(req_ren),
-        .row_index(row_index), .col_index(xol_index), .pixel_value(pixel_value), .RGB_wr_en(RGB_wr_en), 
+        .row_index(row_index), .col_index(col_index), .pixel_value(pixel_value), .RGB_wr_en(RGB_wr_en),
         .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg),
         .parse_err_evt(parse_err_evt)
 
@@ -119,7 +124,7 @@ module chip_top
         .seq_busy(seq_busy)
     );
 //ROM read module, a slave to the sequencer, timed by the same clock as the FIFO wr_ptr from ROM
-    img_reader u_img_reader ();
+    //img_reader u_img_reader ();
 
 //flow control to the PC: 1 = FPGA is busy, the PC stops sending (pin D3 -> FT2232 CTS)
     assign uart_rts = seq_busy;
@@ -150,10 +155,10 @@ module chip_top
         .fifo_bus(fifo_bus), .bus(fifo_rgf_bus)
     );
 
-    cnt_rgf u_cnt_rgf (
+        cnt_rgf u_cnt_rgf (
         .clk(clk), .rst_n(rst_n),
         .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg), .tx_pkt(tx_pkt),
-        .bus(cnt_bus)
+        .parse_err(parse_err_evt), .bus(cnt_bus)
     );
 
 //reset by hw_rst_n only: sw_rst must not reset the register that creates it
