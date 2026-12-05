@@ -4,10 +4,11 @@
 module chip_top
     import pkg_rgf::*;
     import pkg_sys::*;
+    import pkg_msg::*;
  #(
     parameter CLKS_PER_BIT = pkg_sys::CLKS_PER_BIT    //from package
 )(
-    input logic clk,
+    input logic clk, clk_ROM,
     input logic cpu_resetn,
     input logic uart_rxd,                   //serial line from the PC
     input logic uart_cts,                   //flow control from the PC, 0 = PC can recevie
@@ -24,16 +25,23 @@ module chip_top
     logic rxd_s;                            //synchronized uart rx line
     logic cts_s;                            //synchronized uart cts line
  //rx path
-    logic [BYTE-1:0] rx_byte;                    //byte from RX_fsm (PHY)
+    logic [BYTE-1:0] rx_byte;               //byte from RX_fsm (PHY)
     logic rx_ready;                         //1-cycle pulse: new byte
-    logic [7:0] row_idx, col_idx, pix_val;
     logic rgb_wr_en, led_wr_en, led_cmd;    //parser to param_ctrl
-    logic rx_pkt, color_msg, cfg_msg;       //parser to cnt_rgf
-//requests from the PC: parser to sequencer
-    logic [ADDR_W-1:0] req_addr;
-    logic [DATA_W-1:0] req_wdata;
-    logic req_wen, req_ren;
-    logic seq_busy;                         //sequencer is processing a request: to RX_fsm and uart_rts
+    logic rx_pkt, color_msg, cfg_msg;       //classifier to cnt_rgf
+//requests from the PC: parser to classifier
+    parse_ctx_t nxt,                        //state and fields after this byte
+    opcode_t opcode,                        //the message that this byte completes
+    logic msg_valid,                        //this byte completes a legal message
+    logic parse_err,                        //this byte breaks a message
+    parse_ctx_t cur,                        //sampled state and fields, to the parser
+      
+//requests from the PC: classifier to sequencer
+    opcode_t req_opcode,                    //last valid message type (held)
+    logic [ADDR_W-1:0] req_addr,            //register address{A2,A1,A0} (held)
+    logic [DATA_W-1:0] req_wdata,           //write data {DH1,DH0,DL1,DL0} (held)
+    logic req_wen,                          //write comand
+    logic req_ren,                          //read command
 //register bus: sequencer (addr_xbar inside) to the RGFs
     rgf_bus_if img_bus ();
     rgf_bus_if fifo_rgf_bus ();
@@ -64,19 +72,35 @@ module chip_top
         .hw_rst_n(hw_rst_n), .rst_n(rst_n), .rxd_s(rxd_s), .cts_s(cts_s)
     );
 
-//uart rx: PHY and parser
+//reset synchronizer
+    rst_sync u_rst_sync (
+        .clk(clk), .cpu_resetn(cpu_resetn),
+        .sw_rst(sw_rst),
+        .hw_rst_n(hw_rst_n), .rst_n(rst_n)
+    );
+
+//uart rx: PHY and MAC
     RX_fsm #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_rx_fsm (
         .clk(clk), .rst_n(rst_n), .rx(rxd_s), .seq_busy(seq_busy),
         .rx_byte(rx_byte), .rx_ready(rx_ready)
     );
 
+// parser: RX -> parser -> classifier
     parser u_parser (
-        .clk(clk), .rst_n(rst_n), .rx_ready(rx_ready), .rx_byte(rx_byte),
-        .row_index(row_idx), .col_index(col_idx), .pixel_value(pix_val),
-        .led(led_cmd), .RGB_wr_en(rgb_wr_en), .led_wr_en(led_wr_en),
-        .req_addr(req_addr), .req_wdata(req_wdata),
-        .req_wen(req_wen), .req_ren(req_ren),
-        .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg)
+        .clk(clk), .rst_n(rst_n), 
+        .rx_byte(rx_byte), .cur(cur),
+        .nxt(nxt), .opcode(opcode), .msg_valid(msg_valid), .parse_err(parse_err)
+    );
+//classifier: parser -> classifier -> sequencer
+    classifier u_classifier (
+        .clk(clk), .rst_n(rst_n),
+        .rx_ready(rx_ready),
+        .nxt(nxt), .opcode(opcode), .msg_valid(msg_valid), .parse_err(parse_err), .cur(cur),
+        .req_opcode(req_opcode), .req_addr(req_addr), .req_wdata(req_wdata), .req_wen(req_wen), .req_ren(req_ren),
+        .row_index(row_index), .col_index(xol_index), .pixel_value(pixel_value), .RGB_wr_en(RGB_wr_en), 
+        .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg),
+        .parse_err_evt(parse_err_evt)
+
     );
 
 //sequencer: PC requests, ROM -> FIFO, FIFO -> TX
@@ -94,6 +118,8 @@ module chip_top
         .enable(enable),
         .seq_busy(seq_busy)
     );
+//ROM read module, a slave to the sequencer, timed by the same clock as the FIFO wr_ptr from ROM
+    img_reader u_img_reader ();
 
 //flow control to the PC: 1 = FPGA is busy, the PC stops sending (pin D3 -> FT2232 CTS)
     assign uart_rts = seq_busy;
@@ -106,7 +132,7 @@ module chip_top
 
 //the same interface is connected twice: pixel side (seq_bus) and thresholds / status side (params_bus)
     seq_tx_img_fifo u_fifo (
-        .clk(clk), .rst_n(rst_n),
+        .clk1(clk), .clk2(clk_ROM), .rst_n(rst_n),
         .seq_bus(fifo_bus), .params_bus(fifo_bus)
     );
 
@@ -121,10 +147,6 @@ module chip_top
 //fifo_bus.level is FIFO_THR_W bits, FIFO_STATUS.level is 1 bit wider
     fifo_rgf u_fifo_rgf (
         .clk(clk), .rst_n(rst_n),
-        .fifo_level(FIFO_LVL_W'(fifo_bus.level)),
-        .fifo_full(fifo_bus.full), .fifo_empty(fifo_bus.empty),
-        .fifo_almost_full(fifo_bus.almost_full), .fifo_almost_empty(fifo_bus.almost_empty),
-        .fifo_overflow(fifo_bus.overflow), .fifo_underflow(fifo_bus.underflow),
         .fifo_bus(fifo_bus), .bus(fifo_rgf_bus)
     );
 

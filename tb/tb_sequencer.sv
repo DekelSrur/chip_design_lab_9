@@ -138,13 +138,6 @@ module tb_sequencer;
     fifo_rgf u_fifo_rgf (
         .clk              (clk),
         .rst_n            (rst_n),
-        .fifo_level       (fifo_bus.level),  
-        .fifo_full        (fifo_bus.full),
-        .fifo_empty       (fifo_bus.empty),
-        .fifo_almost_full (fifo_bus.almost_full),
-        .fifo_almost_empty(fifo_bus.almost_empty),
-        .fifo_overflow    (fifo_bus.overflow),
-        .fifo_underflow   (fifo_bus.underflow),
         .fifo_bus         (fifo_bus),
         .bus              (fifo_rgf_bus)
     );
