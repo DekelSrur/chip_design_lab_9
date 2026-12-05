@@ -5,7 +5,7 @@ module seq_tx_img_fifo
 
     input clk1, clk2,         // FIFO read to PC is on clk1, FIFO write from ROM is on clk2
     input rst_n,      
-    fifo_if.fifo seq_bus,
+    fifo_if.fifo_read seq_bus,
     fifo_if.fifo_params params_bus
 );
 
