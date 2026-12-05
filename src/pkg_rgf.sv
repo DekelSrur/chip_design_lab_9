@@ -44,26 +44,26 @@ package pkg_rgf;
   parameter int FIFO_THR_W = $clog2(pkg_sys::FIFO_DEPTH);      //threshold field width
   parameter int FIFO_LVL_W = $clog2(pkg_sys::FIFO_DEPTH) + 1;  //level field width (0..FIFO_DEPTH)
 
-//fifo_rgf register types (full 32-bit layout, rsvd bits read 0). bit numbers are for FIFO_DEPTH = 8
+//fifo_rgf register types (full 32-bit layout, rsvd bits read 0). bit numbers are for FIFO_DEPTH = 16
   typedef struct packed {
-    logic [DATA_W-2*FIFO_THR_W-1:0] rsvd;     //[31:6]
-    logic [FIFO_THR_W-1:0] almost_empty_thr;  //[5:3]
-    logic [FIFO_THR_W-1:0] almost_full_thr;   //[2:0]
+    logic [DATA_W-2*FIFO_THR_W-1:0] rsvd;     //[31:8]
+    logic [FIFO_THR_W-1:0] almost_empty_thr;  //[7:4]
+    logic [FIFO_THR_W-1:0] almost_full_thr;   //[3:0]
   } fifo_cfg_reg_t;
 
   typedef struct packed {
-    logic [DATA_W-FIFO_LVL_W-7:0] rsvd;       //[31:10]
-    logic underflow_q;                        //[9] pop while empty (sticky, R0C)
-    logic overflow_q;                         //[8] push while full (sticky, R0C)
-    logic almost_empty;                       //[7]
-    logic almost_full;                        //[6]
-    logic empty;                              //[5]
-    logic full;                               //[4]
-    logic [FIFO_LVL_W-1:0] level;             //[3:0] pixels stored in the FIFO
+    logic [DATA_W-FIFO_LVL_W-7:0] rsvd;       //[31:11]
+    logic underflow_q;                        //[10] pop while empty (sticky, R0C)
+    logic overflow_q;                         //[9] push while full (sticky, R0C)
+    logic almost_empty;                       //[8]
+    logic almost_full;                        //[7]
+    logic empty;                              //[6]
+    logic full;                               //[5]
+    logic [FIFO_LVL_W-1:0] level;             //[4:0] pixels stored in the FIFO
   } fifo_status_reg_t;
 
 //fifo_rgf reset values
-  parameter logic [FIFO_THR_W-1:0] FIFO_AF_THR_RST = FIFO_THR_W'(pkg_sys::FIFO_DEPTH - 2);  //6
+  parameter logic [FIFO_THR_W-1:0] FIFO_AF_THR_RST = FIFO_THR_W'(8);  //almost_full 8 + overshoot (<= 5 pixels) fits in FIFO_DEPTH = 16
   parameter logic [FIFO_THR_W-1:0] FIFO_AE_THR_RST = FIFO_THR_W'(2);
 
 

@@ -7,7 +7,7 @@
 module fifo_rgf 
     import pkg_rgf::*;
 (
-    input logic clk,              
+    input logic clk, clk_ROM,              
     input logic rst_n,             
     
     fifo_if.fifo_rgf fifo_bus,              //interacts with the FIFO
@@ -22,8 +22,9 @@ module fifo_rgf
     logic overflow_q, underflow_q;           
     logic fifo_cfg_sel, fifo_status_sel;
     logic status_rd;
-    logic fifo_full_ff,   fifo_full_sync;
-    logic almost_full_ff, almost_full_sync;
+    logic fifo_full_sync;
+    logic almost_full_sync;
+    logic overflow_sync;
 
     assign fifo_bus.almost_full_threshold  = almost_full_thr_q;
     assign fifo_bus.almost_empty_threshold = almost_empty_thr_q;
@@ -47,7 +48,7 @@ module fifo_rgf
 
     assign fifo_status_reg = '{rsvd: '0, underflow_q: underflow_q, overflow_q: overflow_q,
                                almost_empty: fifo_bus.almost_empty, almost_full: almost_full_sync,
-                               empty: fifo_bus.empty, full: fifo_full_sync, level: fifo_bus.level};
+                               empty: fifo_bus.empty, full: fifo_full_sync, level: fifo_bus.rd_level};
 
     assign fifo_cfg_wdata = fifo_cfg_reg_t'(bus.wdata);
 
@@ -63,22 +64,25 @@ module fifo_rgf
         end
     end
 
-//2FF sync 
-//for data that came from the ROM clk (clk2)
-    always_ff @(posedge clk or negedge rst_n) begin : clk_sync 
-        if(!rst_n) begin
-            fifo_full_ff <= '0;
-            fifo_full_sync <= '0;
-            almost_full_ff <= '0;
-            almost_full_sync <='0;
-        end
-        else begin
-            fifo_full_ff <= fifo_bus.full;
-            fifo_full_sync <= fifo_full_ff;
-            almost_full_ff <= fifo_bus.almost_full;
-            almost_full_sync <= almost_full_ff;
-        end
-    end
+//2FF sync - for full and almost_full indicators
+    sync_ndff full_2ff_sync (
+        .clk(clk), .rst_n(rst_n), 
+        .d(fifo_bus.full), .q(fifo_full_sync)
+    );
+
+    sync_ndff almost_full_2ff_sync(
+        .clk(clk), .rst_n(rst_n), 
+        .d(fifo_bus.almost_full), .q(almost_full_sync)
+    );
+
+//pulse sync - for the overflow signal
+    pulse_sync ocerflow_pulse_sync(
+        .clk_src(clk_ROM), .clk_dest(clk),
+        .rst_src_n(rst_n), .rst_dest_n(rst_n),
+        .d(fifo_bus.overflow), .q(overflow_sync)
+    );
+
+
 //FIFO_CFG
     always_ff @(posedge clk or negedge rst_n) begin: fifo_cfg_wr
         if(!rst_n) begin
@@ -98,7 +102,7 @@ module fifo_rgf
             underflow_q <= 1'b0;
         end
         else begin
-            overflow_q  <= (overflow_q  && !status_rd) || fifo_bus.overflow;
+            overflow_q  <= (overflow_q  && !status_rd) || overflow_sync;
             underflow_q <= (underflow_q && !status_rd) || fifo_bus.underflow;
         end    
     end

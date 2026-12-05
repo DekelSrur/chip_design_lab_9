@@ -29,10 +29,12 @@ module chip_top
     //rx path
     logic [BYTE-1:0] rx_byte;               //byte from RX_fsm (PHY)
     logic rx_ready;                         //1-cycle pulse: new byte
+
     logic [BYTE-1:0] row_index, col_index, pixel_value; //colour message values (no consumer)
     logic RGB_wr_en;                        //colour message strobe (no consumer)
     logic rx_pkt, color_msg, cfg_msg;       //classifier to cnt_rgf
     logic parse_err_evt;                    //classifier to cnt_rgf, 1-cycle pulse: invalid message
+
 //requests from the PC: parser to classifier
     parse_ctx_t nxt;                        //state and fields after this byte
     opcode_t opcode;                        //the message that this byte completes
@@ -47,7 +49,7 @@ module chip_top
     logic req_ren;                          //read command
 
     logic seq_busy;                         //sequencer is processing a request: to RX_fsm and uart_rts                //read command
-
+  
 //register bus: sequencer (addr_xbar inside) to the RGFs
     rgf_bus_if img_bus ();
     rgf_bus_if fifo_rgf_bus ();
@@ -59,6 +61,7 @@ module chip_top
     logic [ROM_ADDR_W-1:0] rom_addr;
     logic [PUSH_WIDTH-1:0] rom_red_data, rom_green_data, rom_blue_data;
     logic start_img;                        //IMG_CTRL.start pulse
+    logic img_start;                        //to img_reader
     logic img_idle;                         //to IMG_STATUS.ready
     logic img_complete, img_error;          //to IMG_TX_MON
     logic [IMG_DIM_W-1:0] img_row, img_col; //to IMG_TX_MON   
@@ -117,6 +120,7 @@ module chip_top
         .row_index(row_index), .col_index(col_index), .pixel_value(pixel_value), .RGB_wr_en(RGB_wr_en),
         .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg),
         .parse_err_evt(parse_err_evt)
+
     );
 
 //sequencer: PC requests, ROM -> FIFO, FIFO -> TX
@@ -126,16 +130,20 @@ module chip_top
         .invalid_addr_evt(invalid_addr_evt), .ro_wr_evt(ro_wr_evt),
         .fifo_bus(fifo_bus),
         .req_addr(req_addr), .req_wdata(req_wdata), .req_wen(req_wen), .req_ren(req_ren),
-        .rom_red_data(rom_red_data), .rom_green_data(rom_green_data), .rom_blue_data(rom_blue_data),
-        .rom_addr(rom_addr),
         .msg_done(msg_done), .tx_valid(tx_valid), .tx_msg(tx_msg),
         .start_img(start_img), .img_col(img_col), .img_row(img_row),
         .img_idle(img_idle), .img_complete(img_complete), .img_error(img_error),
         .enable(enable),
-        .seq_busy(seq_busy)
+        .seq_busy(seq_busy),
+        .img_start(img_start)
     );
+
 //ROM read module, a slave to the sequencer, timed by the same clock as the FIFO wr_ptr from ROM
-    //img_reader u_img_reader ();
+    img_reader u_img_reader (
+    .wclk(clk), .wrst_n(rst_n),    
+    .img_start(img_start), .enable(enable),             
+    .rom_red_data(rom_red_data), .rom_green_data(rom_green_data), .rom_blue_data(rom_blue_data),    
+    .rom_addr(rom_addr), .fifo_bus(fifo_bus));
 
 //flow control to the PC: 1 = FPGA is busy, the PC stops sending (pin D3 -> FT2232 CTS)
     assign uart_rts = seq_busy;
@@ -146,11 +154,15 @@ module chip_top
         .red_data(rom_red_data), .green_data(rom_green_data), .blue_data(rom_blue_data)
     );
 
-//the same interface is connected twice: pixel side (seq_bus) and thresholds / status side (params_bus)
-    seq_tx_img_fifo u_fifo (
-        .clk1(clk), .clk2(clk), .rst_n(rst_n),
-        .seq_bus(fifo_bus), .params_bus(fifo_bus)
-    );
+
+//the same interface is connected twice: pixel side (seq_bus) and thresholds / status side (fifo_rgf)
+    async_fifo u_fifo (
+    .wclk(clk), .wrst_n(rst_n),     // write side: ROM clock domain
+    .rclk(clk),     .rrst_n(rst_n),      // read side: main clock domain
+    .wr_bus(fifo_bus),
+    .rd_bus(fifo_bus)
+);
+
 
 //register files
     img_rgf u_img_rgf (
@@ -162,7 +174,7 @@ module chip_top
 
 //fifo_bus.level is FIFO_THR_W bits, FIFO_STATUS.level is 1 bit wider
     fifo_rgf u_fifo_rgf (
-        .clk(clk), .rst_n(rst_n),
+        .clk(clk), .clk_ROM(clk), .rst_n(rst_n),
         .fifo_bus(fifo_bus), .bus(fifo_rgf_bus)
     );
 
@@ -171,7 +183,7 @@ module chip_top
         .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg), .tx_pkt(tx_pkt),
         .parse_err(parse_err_evt), .bus(cnt_bus)
     );
-    
+
 //reset by hw_rst_n only: sw_rst must not reset the register that creates it
     sys_rgf u_sys_rgf (
         .clk(clk), .rst_n(hw_rst_n),

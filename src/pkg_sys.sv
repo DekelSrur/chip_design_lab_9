@@ -20,14 +20,14 @@ package pkg_sys;
     parameter int GAMMA_W = 10;                         //black_magic_box entry width
     parameter int CIE_SCALE_DEF = 128;                  //brightness, out of 256
 
-//FIFO
-
-    parameter int FIFO_WIDTH = 24;
-    parameter int FIFO_DEPTH = 8;                    // smallest power of 2 which is bigger than the burst size (4 data lines)
-    parameter int FIFO_ADDR = $clog2(FIFO_DEPTH);  
-    parameter int PUSH_WIDTH = 32;                     // line size from each ROM - currently {Color0,Color1,Color2,Color3}
-    parameter int COLOR_NUM = 3;                       // R,G,B
-    parameter int PUSH_BYTES_NUM = PUSH_WIDTH / BYTE; // amount of Bytes in a ROM push
+//FIFO - async FIFO (Lab 9): one pixel {R,G,B} per entry
+    parameter int FIFO_WIDTH       = N_CH*BYTE;                 // 24: {R, G, B} of one pixel
+    parameter int FIFO_DEPTH       = 16;                        // power of 2 (Gray pointers); almost_full 8 + overshoot <= 5 fits
+    parameter int FIFO_ADDR        = $clog2(FIFO_DEPTH);        // 4 address bits (+1 wrap bit in the pointers)
+    parameter int FIFO_SYNC_STAGES = 2;                         // FFs in each pointer synchronizer (wr->rd, rd->wr)
+    parameter int PUSH_WIDTH       = 32;                        // ROM word: {C0,C1,C2,C3}, 4 pixels of one colour
+    parameter int COLOR_NUM        = 3;                         // R,G,B
+    parameter int PUSH_BYTES_NUM   = PUSH_WIDTH / BYTE;         // 4 pixels per ROM word (the sequencer unpacks them)
 
 //image
     parameter int IMG_HEIGHT = 256;                                   // rows    (fixed by the RGB ROMs)
