@@ -6,33 +6,6 @@
 interface fifo_if
     import pkg_sys::*;
 ();
-
-<<<<<<< HEAD
-logic [FIFO_WIDTH-1:0] wr_data, rd_data;
-logic wr_en, rd_en;
-logic [FIFO_ADDR:0] level;
-logic almost_full, full, almost_empty, empty, overflow, underflow;
-logic [FIFO_ADDR-1:0] almost_full_threshold, almost_empty_threshold;                                                                   // needs an update depending on the size of the rgf
-
-modport fifo_read (
-    input rd_en,
-    output rd_data, almost_empty, empty, underflow
-);
-
-modport sequencer (
-    output rd_en,
-    input rd_data, almost_empty, empty, underflow
-);
-
-modport fifo_write(
-    input wr_en, wr_data,
-    output full, almost_full, overflow
-);
-
-modport img_reader(
-    output wr_en, wr_data,
-    input full, almost_full, overflow
-=======
 // write side (wr_clk)
 logic                   wr_en;                                          // push wr_data
 logic [FIFO_WIDTH-1:0]  wr_data;                                        // {R, G, B} of one pixel
@@ -54,7 +27,6 @@ modport fifo_wr (                       // async FIFO, write side
 modport fifo_rd (                       // async FIFO, read side
     input  rd_en,
     output rd_data, empty, underflow, rd_level
->>>>>>> origin/async_fifo_seq
 );
 
 modport writer (                        // img_reader: pushes pixels (write side)
@@ -69,7 +41,7 @@ modport sequencer (                     // pops pixels (read side); overflow for
 
 modport fifo_rgf (                      // FIFO_CFG thresholds out, FIFO_STATUS in
     output almost_full_threshold, almost_empty_threshold,
-    input  wr_level, rd_level, full, empty, almost_full, almost_empty, overflow, underflow
+    input  rd_level, full, empty, almost_full, almost_empty, overflow, underflow
 );
 
 endinterface

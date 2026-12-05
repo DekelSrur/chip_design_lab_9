@@ -11,7 +11,7 @@ module tb_img_reader;
     logic [ROM_ADDR_W-1:0] rom_addr;
     logic [PUSH_WIDTH-1:0] rom_red_data, rom_green_data, rom_blue_data; 
     logic                  start_img;
-    logic                  enable;
+    logic                  enable = '1;
     fifo_if.fifo_write     fifo_bus;
 
     img_reader dut (
@@ -89,6 +89,9 @@ module tb_img_reader;
 
     initial begin
         reset();
+        @(posedge clk1)
+        start_img = 1;
+        @(posedge clk1)
     end
 
 endmodule

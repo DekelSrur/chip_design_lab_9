@@ -114,16 +114,17 @@ module tb_sequencer;
 
 // ------------------------------ slave dut wiring ---------------------------------------
 // ---------------------------------------------------------------------------------------
-    seq_tx_img_fifo u_fifo (
-        .clk1             (clk1),
-        .clk2             (clk2),
-        .rst_n            (rst_n),
-        .seq_bus          (fifo_bus), 
-        .params_bus       (fifo_bus)
+    async_fifo u_fifo (
+        .rclk             (clk1),
+        .wclk             (clk2),
+        .rrst_n           (rst_n),
+        .wrst_n           (rst_n),
+        .wr_bus           (fifo_bus), 
+        .rd_bus           (fifo_bus)
     );
 
     img_reader u_img_reader (
-        .clk              (clk2),
+        .wclk             (clk2),
         .start_img        (start_img_reader),
         .enable           (enable),
         // FIFO

@@ -4,7 +4,7 @@ module img_reader
     import pkg_sys::*;
     (
     input logic  wclk, wrst_n,    // write clock and reset (to the FIFO)
-    input logic start_img,          // start image transfer (from the sequencer)
+    input logic img_start,          // start image transfer (from the sequencer)
     input logic enable,             // 1 = ROM reads enabled from sys_rgf (SYS_CTRL.enable)
     input  logic [PUSH_WIDTH-1:0] rom_red_data,      // {R0,R1,R2,R3} from the ROM
     input  logic [PUSH_WIDTH-1:0] rom_green_data,    // {G0,G1,G2,G3}
@@ -34,17 +34,17 @@ module img_reader
     always_ff @(posedge wclk or negedge wrst_n) begin : rom_addr_cnt
         if (!wrst_n)
             rom_addr <= '0;
-        else if (start_img)
+        else if (img_start)
             rom_addr <= '0;                     // new image: first word
         else if (word_load && !rom_last)
             rom_addr <= rom_addr + 1'b1;        // the word was loaded: next word
     end
 
-    // transfer flag (ROM side): on from start_img until the last word is loaded
+    // transfer flag (ROM side): on from img_start until the last word is loaded
     always_ff @(posedge wclk or negedge wrst_n) begin : pushing_flag
         if (!wrst_n)
             pushing <= '0;
-        else if (start_img)
+        else if (img_start)
             pushing <= '1;                      // new image: start pushing
         else if (word_load && rom_last)
             pushing <= '0;                      // the last word was loaded: stop
@@ -64,7 +64,7 @@ module img_reader
     always_ff @(posedge wclk or negedge wrst_n) begin : push_cntr_gen
         if (!wrst_n)
             push_cntr <= '0;
-        else if (start_img)
+        else if (img_start)
             push_cntr <= '0;                    // new image: count from 0
         else if (push_ok)
             push_cntr <= push_cntr + 1'b1;      // 2 bits wrap by themselves
@@ -103,7 +103,7 @@ module img_reader
             px_idx  <= '0;
             px_left <= '0;
         end
-        else if (start_img) begin
+        else if (img_start) begin
             px_idx  <= '0;                      // new image: empty buffer
             px_left <= '0;
         end
