@@ -22,6 +22,9 @@ module tb_sequencer;
     // --- FIFO ---
     fifo_if fifo_bus ();                     // push words / pop pixels, flags
 
+    // --- parser ---
+    logic parse_err = '0;
+
     // --- classifier (requests from the PC) ---
     logic [ADDR_W-1:0] req_addr  = '0;          // register address {A2, A1, A0}
     logic [DATA_W-1:0] req_wdata = '0;          // write data {DH1, DH0, DL1, DL0}
@@ -129,7 +132,7 @@ module tb_sequencer;
         .clk(clk),
         .rst_n(rst_n),
         .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg), .tx_pkt(tx_pkt),
-        .bus(cnt_rgf_bus)
+        .bus(cnt_rgf_bus), .parse_err(parse_err)
     );
 
     sys_rgf u_sys_rgf (
@@ -449,7 +452,7 @@ end
                     $error("[%0t] too many writes after almost_full", $time);
             end
             // checks that when writes are allowed they must happen
-            if (pause_flag || fifo_bus.wr_en || fifo_bus.full || last_rom_word || !enable)
+            if (!while_reading || pause_flag || fifo_bus.wr_en || fifo_bus.full || last_rom_word || !enable)
                 no_wr_cycles <= 0;
             else begin
                 no_wr_cycles <= no_wr_cycles + 1;
@@ -499,9 +502,16 @@ end
 // --------------------------- initial functions and tasks--------------------------------
 // ---------------------------------------------------------------------------------------
 
-    logic [63:0] clk_cycles;
     localparam int EVENTS = 3;
     int flow_ctrl_cycles;                              // cycles waited in the flow control test
+
+    logic [63:0] clk_cycles;
+    logic [63:0] cycle_count;
+    
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) cycle_count <= '0;
+        else cycle_count <= cycle_count + 1;
+    end
 
     task automatic reset ();
         rst_n = '0;
@@ -510,7 +520,7 @@ end
     endtask
     
     function automatic void data_display ();
-        $display("Finished photo output after [%0t] cycles",( $time - clk_cycles) / 64'(CLK_PERIOD));
+        $display("Finished photo output after %0d cycles", cycle_count - clk_cycles);
         $display("amount of empty FIFO instances: [%0d]", empty_count);
         $display("longest empty FIFO instance: [%0d]", longest_empty_period);
         $display("amount of full FIFO instances: [%0d]", full_count);
@@ -594,7 +604,7 @@ end
         // write a "start read" message, monitor checks the output ROM data
         @(posedge clk);
         write_message(IMG_CTRL, DATA_W'('d1)); 
-        clk_cycles = $time;
+        clk_cycles = cycle_count;
         $display("Reading message sent at [%0t]", $time);
         wait(img_complete);
         data_display();
@@ -605,7 +615,7 @@ end
         // start another ROM read and this time add a few messages during the read process
         @(posedge clk);
         write_message(IMG_CTRL, DATA_W'('d1)); 
-        clk_cycles = $time;
+        clk_cycles = cycle_count;
         $display("Message mid ROM read test starts at [%0t]", $time);
         // PC reads while the ROM is being read: a new list (the first one was sent before the reset)
         list_size = 0;
@@ -640,7 +650,7 @@ end
         tx_delay = 50;                          
         @(posedge clk);
         write_message(IMG_CTRL, DATA_W'('d1));
-        clk_cycles = $time;
+        clk_cycles = cycle_count;
         $display("[%0t] flow control test: started, tx_delay = %0d", $time, tx_delay);
         // wait for a few full pause / resume rounds, but not more than 20000 cycles
         flow_ctrl_cycles = 0;
@@ -658,12 +668,15 @@ end
 
         reset();  
         test_start_with_enable_off();
+        $display("[%0t] test_start_with_enable_off: done", $time);
         
         reset();  
         test_enable_toggle_mid_image();
-        
+        $display("[%0t] test_enable_toggle_mid_image: done", $time);
+
         reset();  
         test_reset_mid_image();
+        $display("[%0t] test_reset_mid_image: done", $time);
 
         $finish;
     end
