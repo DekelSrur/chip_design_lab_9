@@ -1,24 +1,31 @@
 --single-unit
--I /Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src
--I /Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/tb
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/pkg_sys.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/pkg_rgf.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/RX_fsm.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/addr_xbar.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/chip_top.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/cnt_rgf.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/fifo_if.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/fifo_rgf.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/img_rgf.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/msg_composer.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/parser.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/rgf_bus_if.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/rom.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/seq_tx_img_fifo.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/seq_xbar_if.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/sequencer.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/sync.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/sys_rgf.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/tx_fsm.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/src/uart_tx.sv
-/Users/dekelsrur/vivado-mac/lab_8/chip_design_lab_8/tb/tb_sequencer.sv
+-I /Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src
+-I /Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/tb
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/pkg_sys.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/pkg_rgf.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/pkg_msg.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/RX_fsm.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/addr_xbar.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/async_fifo.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/chip_top.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/classifier.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/cnt_rgf.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/fifo_if.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/fifo_rgf.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/img_reader.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/img_rgf.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/msg_composer.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/parser.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/pulse_sync.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/rgf_bus_if.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/rom.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/rst_sync.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/seq_xbar_if.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/sequencer.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/sync.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/sync_ndff.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/sys_rgf.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/tx_fsm.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/src/uart_tx.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/tb/c_fifo.sv
+/Users/dekelsrur/vivado-mac/lab_9/chip_design_lab_9/tb/tb_sequencer.sv

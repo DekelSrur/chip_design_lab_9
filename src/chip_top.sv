@@ -74,12 +74,6 @@ module chip_top
     logic tx_valid;                         //sequencer -> tx_fsm, 1-cycle pulse: tx_msg is ready
     logic msg_done;                         //tx_fsm -> sequencer, 1-cycle pulse: the 16 bytes were sent
 
-//master reset synchronizer: hardware reset (cpu_resetn only), used by sys_rgf and sync
-    rst_sync u_hw_rst_sync (
-        .clk(clk), .arst_n(cpu_resetn), .soft_rst(1'b0),
-        .rst_n(hw_rst_n)
-    );
-
 //system reset: the hardware reset, plus a synchronous restart on sw_rst
     rst_sync u_sys_rst_sync (
         .clk(clk), .arst_n(cpu_resetn), .soft_rst(sw_rst),
