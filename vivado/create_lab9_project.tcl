@@ -26,7 +26,7 @@ set xpr        [file join $script_dir $proj_name.xpr]
 # does not compile stops all of them. Lab 8 testbenches that were not updated to the Lab 9
 # code yet are added but DISABLED (shown in the project, not compiled).
 # when a TB is updated for Lab 9, remove its name from this list and run the script again.
-set disabled_tbs {tb_fifo.sv tb_rgf.sv tb_sequencer.sv}
+set disabled_tbs {tb_sequencer.sv}
 
 # --- open or create the project ---
 if {[llength [get_projects -quiet]] && [get_property NAME [current_project]] ne $proj_name} {
