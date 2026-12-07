@@ -227,7 +227,8 @@ module tb_async_fifo;
         push_n(FIFO_DEPTH);
         check_flags("16 pixels: full");
         begin
-            int ov0 = overflow_cnt;
+            int ov0;                                            // declared, then assigned: an initializer here
+            ov0 = overflow_cnt;                                 // would run once at time 0 (static variable)
             push_n(1);                                          // FIFO full: this pixel must be dropped
             check($sformatf("overflow pulses %0d expected 1", overflow_cnt - ov0), overflow_cnt - ov0 == 1);
         end
@@ -239,7 +240,8 @@ module tb_async_fifo;
         $display("[%0t] Test 3: read while empty", $time);
         do_reset();
         begin
-            int uf0 = underflow_cnt;
+            int uf0;
+            uf0 = underflow_cnt;
             pop_n(1);                                           // FIFO empty: underflow
             check($sformatf("underflow pulses %0d expected 1", underflow_cnt - uf0), underflow_cnt - uf0 == 1);
         end
