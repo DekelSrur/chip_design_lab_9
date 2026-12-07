@@ -94,6 +94,8 @@ module chip_top
         .rxd_s(rxd_s), .cts_s(cts_s)
     );
 
+    assign arst_n = cpu_resetn;
+    assign soft_rst = sw_rst;
 //reset synchronizer
     rst_sync u_rst_sync (
         .clk(clk), 
