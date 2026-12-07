@@ -93,14 +93,8 @@ module tb_rgf;
 
     fifo_rgf u_fifo_rgf (
         .clk (clk),
+        .clk_ROM(clk),
         .rst_n (rst_n),
-        .fifo_level (fifo_level),
-        .fifo_full (fifo_full),
-        .fifo_empty (fifo_empty),
-        .fifo_almost_full (fifo_almost_full),
-        .fifo_almost_empty (fifo_almost_empty),
-        .fifo_overflow (fifo_overflow),
-        .fifo_underflow (fifo_underflow),
         .fifo_bus (fifo_bus),
         .bus (fifo_rgf_bus)
     );
