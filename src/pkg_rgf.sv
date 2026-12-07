@@ -84,7 +84,7 @@ package pkg_rgf;
 //sys_rgf reset values
   parameter sys_ctrl_reg_t     SYS_CTRL_RST    = '{enable_q: 1'b1, sw_rst_q: 1'b0};
   parameter sys_status_reg_t   SYS_STATUS_RST  = '{ro_wr_err_q: 1'b0, invalid_addr_err_q: 1'b0};
-  parameter logic [DATA_W-1:0] SYS_VERSION_VAL = 32'h0008_0001;    
+  parameter logic [DATA_W-1:0] SYS_VERSION_VAL = 32'h0009_0001;   //[31:16] lab 9, [15:0] revision 1
   
   typedef enum logic [ADDR_W-1:0] {
                 IMG_STATUS    = 'h0000,
