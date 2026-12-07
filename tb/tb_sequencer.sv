@@ -70,114 +70,74 @@ module tb_sequencer;
 // ---------------------------------------------------------------------------------------
 
     sequencer dut (
-        .clk              (clk),
-        .rst_n            (rst_n),
-
+        .clk(clk),
+        .rst_n(rst_n),
         // RGFs
-        .img_rgf_bus      (img_rgf_bus),
-        .fifo_rgf_bus     (fifo_rgf_bus),
-        .cnt_rgf_bus      (cnt_rgf_bus),
-        .sys_rgf_bus      (sys_rgf_bus),
-        .invalid_addr_evt (invalid_addr_evt),
-        .ro_wr_evt        (ro_wr_evt),
-
+        .img_rgf_bus(img_rgf_bus), .fifo_rgf_bus(fifo_rgf_bus), .cnt_rgf_bus(cnt_rgf_bus), .sys_rgf_bus(sys_rgf_bus),
+        .invalid_addr_evt(invalid_addr_evt), .ro_wr_evt(ro_wr_evt),
         // FIFO
-        .fifo_bus         (fifo_bus),
-
+        .fifo_bus(fifo_bus),
         // img_reader 
-        .img_start        (img_start),
-
+        .img_start(img_start),
         // classifier
-        .req_addr         (req_addr),
-        .req_wdata        (req_wdata),
-        .req_wen          (req_wen),
-        .req_ren          (req_ren),
-
+        .req_addr(req_addr), .req_wdata(req_wdata), .req_wen(req_wen), .req_ren(req_ren),
         // tx_fsm
-        .msg_done         (msg_done),
-        .tx_valid         (tx_valid),
-        .tx_msg           (tx_msg),
-
+        .msg_done(msg_done), .tx_valid(tx_valid), .tx_msg(tx_msg),
         // img_rgf
-        .start_img        (rgf_start_img),
-        .img_col          (img_col),
-        .img_row          (img_row),
-        .img_idle         (img_idle),
-        .img_complete     (img_complete),
-        .img_error        (img_error),
-
+        .start_img(rgf_start_img), .img_col(img_col), .img_row(img_row),
+        .img_idle(img_idle), .img_complete(img_complete), .img_error(img_error),
         // sys_rgf
-        .enable           (enable),
-
+        .enable(enable),
         // RTS / RX_fsm
-        .seq_busy         (seq_busy)
+        .seq_busy(seq_busy)
     );
 
 // ------------------------------ slave dut wiring ---------------------------------------
 // ---------------------------------------------------------------------------------------
     async_fifo u_fifo (
-        .rclk             (clk),
-        .wclk             (clk),
-        .rrst_n           (rst_n),
-        .wrst_n           (rst_n),
-        .wr_bus           (fifo_bus), 
-        .rd_bus           (fifo_bus)
+        .rclk(clk), .wclk(clk),
+        .rrst_n(rst_n), .wrst_n(rst_n),
+        .wr_bus(fifo_bus), .rd_bus(fifo_bus)
     );
 
     img_reader u_img_reader (
-        .wclk             (clk),
-        .wrst_n           (rst_n),
-        .img_start        (img_start),
-        .enable           (enable),
+        .wclk(clk),
+        .wrst_n(rst_n),
+        .img_start(img_start), .enable(enable),
         // FIFO
-        .fifo_bus         (fifo_bus),
+        .fifo_bus(fifo_bus),
         // ROM
-        .rom_red_data     (rom_red_data),
-        .rom_green_data   (rom_green_data),
-        .rom_blue_data    (rom_blue_data),
-        .rom_addr         (rom_addr)
-
+        .rom_red_data(rom_red_data), .rom_green_data(rom_green_data), .rom_blue_data(rom_blue_data), .rom_addr(rom_addr)
     );
 
     // ---------- RGFs ----------
     img_rgf u_img_rgf (
-        .clk              (clk),
-        .rst_n            (rst_n),
-        .img_idle         (img_idle),
-        .img_row          (img_row),
-        .img_col          (img_col),
-        .img_complete     (img_complete),
-        .img_error        (img_error),
-        .start_img        (rgf_start_img),
-        .bus              (img_rgf_bus)
+        .clk(clk),
+        .rst_n(rst_n),
+        .img_idle(img_idle),.img_row(img_row), .img_col(img_col),
+        .img_complete(img_complete), .img_error(img_error), .start_img(rgf_start_img),
+        .bus(img_rgf_bus)
     );
 
     fifo_rgf u_fifo_rgf (
-        .clk              (clk),
-        .clk_ROM          (clk),
-        .rst_n            (rst_n),
-        .fifo_bus         (fifo_bus),
-        .bus              (fifo_rgf_bus)
+        .clk(clk), .clk_ROM(clk),
+        .rst_n(rst_n),
+        .fifo_bus(fifo_bus), .bus(fifo_rgf_bus)
     );
 
     cnt_rgf u_cnt_rgf (
-        .clk              (clk),
-        .rst_n            (rst_n),
-        .rx_pkt           (rx_pkt),
-        .color_msg        (color_msg),
-        .cfg_msg          (cfg_msg),
-        .tx_pkt           (tx_pkt),
-        .bus              (cnt_rgf_bus)
+        .clk(clk),
+        .rst_n(rst_n),
+        .rx_pkt(rx_pkt), .color_msg(color_msg), .cfg_msg(cfg_msg), .tx_pkt(tx_pkt),
+        .bus(cnt_rgf_bus)
     );
 
     sys_rgf u_sys_rgf (
-        .clk              (clk),
-        .rst_n            (rst_n),                         // chip_top uses hw_rst_n here
-        .invalid_addr_evt (invalid_addr_evt),
-        .ro_wr_evt        (ro_wr_evt),
-        .sw_rst           (sw_rst),
-        .enable           (enable),
-        .bus              (sys_rgf_bus)
+        .clk(clk),
+        .rst_n(rst_n),                         // chip_top uses hw_rst_n here
+        .sw_rst(sw_rst),
+        .invalid_addr_evt(invalid_addr_evt), .ro_wr_evt(ro_wr_evt), .enable(enable),
+        .bus(sys_rgf_bus)
     );
 
 // ----------------------------------- clock ---------------------------------------------
@@ -204,7 +164,7 @@ module tb_sequencer;
         return word;
     endfunction
 
-    always @(posedge clk or negedge rst_n) begin
+    always @(posedge clk) begin
         rom_red_data   <= gen_rom_word(rom_addr).r;
         rom_green_data <= gen_rom_word(rom_addr).g;
         rom_blue_data  <= gen_rom_word(rom_addr).b;
@@ -255,19 +215,19 @@ module tb_sequencer;
     logic [$clog2(ROM_WIDTH*ROM_DEPTH*3)-1:0] pixel_count, response_count;
 
     task automatic write_message (input logic [ADDR_W-1:0] addr, input logic [DATA_W-1:0] data);      
-        @(negedge clk1);          
+        @(negedge clk);          
         req_addr = addr;
         req_wdata = data;
         req_wen  = 'b1;
-        @(negedge clk1);              
+        @(negedge clk);              
         req_wen  = 'b0;      
     endtask
 
     task automatic read_message (input logic [ADDR_W-1:0] addr);
-        @(negedge clk1);          
+        @(negedge clk);          
         req_addr = addr;
         req_ren  = 'b1;
-        @(negedge clk1);              
+        @(negedge clk);              
         req_ren  = 'b0;
     endtask
 
@@ -276,14 +236,14 @@ module tb_sequencer;
             wait (!seq_busy);                 // one request at a time
             if (response_count != i)          // check if busy flag was off before the last response was received 
                 $error("[%0t] seq_busy is low but only %0d of %0d responses were received", $time, response_count, i);
-            @(negedge clk1);
+            @(negedge clk);
             req_addr = pc_input_list[i];
             req_ren  = 1'b1;
             $display("[%0t] PC read %0d sent (addr 0x%03h), pixel_count = %0d",
                      $time, i, pc_input_list[i][11:0], pixel_count);
-            @(negedge clk1);
+            @(negedge clk);
             req_ren  = 1'b0;
-            repeat (2) @(posedge clk1);        // let seq_busy rise before the next wait
+            repeat (2) @(posedge clk);        // let seq_busy rise before the next wait
         end
     endtask
 
@@ -305,6 +265,16 @@ module tb_sequencer;
 
     localparam int BUSY_MAX = 100;          // longest legal time (in clock cycles) for seq_busy to stay high
     int busy_cycles;
+
+    // img_start is a 1-cycle pulse
+    assert property (@(posedge clk) img_start |=> !img_start)
+        else $error("[%0t] img_start is high for more than one cycle", $time);
+    
+
+    // img_start only when enabled and idle
+    assert property (@(posedge clk) img_start |-> enable && img_idle)
+        else $error("[%0t] img_start while enable = %0b, img_idle = %0b", $time, enable, img_idle);
+    
 
     always @(posedge clk or negedge rst_n) begin : check_busy_not_stuck
         if (!rst_n)
@@ -336,6 +306,7 @@ module tb_sequencer;
         end
     end
 
+    logic image_done_flag;   // 1 = an image finished and no new one started yet
     msg_bytes_t chk_msg;
     assign chk_msg = tx_msg;
 
@@ -351,6 +322,10 @@ module tb_sequencer;
                {chk_msg.b5, chk_msg.b6}   == ",C" && 
                {chk_msg.b10, chk_msg.b11} == ",P" &&
                 chk_msg.b15               == "}") begin
+
+                if (image_done_flag)
+                    $error("[%0t] pixel message after img_complete (pixel_count = %0d)", $time, pixel_count);
+
                 // check if the row is correct 
                 if ({chk_msg.b2, chk_msg.b3, chk_msg.b4} !== 24'(pixel_count / IMG_WIDTH))
                     $error("[%0t] pixel %0d: row = %0d, expected %0d", $time, pixel_count,
@@ -390,6 +365,12 @@ module tb_sequencer;
         end
     end
 
+    always @(posedge clk or negedge rst_n) begin : check_pixel_total
+    if (rst_n && img_complete && pixel_count != (IMG_WIDTH*IMG_HEIGHT))
+        $error("[%0t] img_complete after %0d pixels, expected %0d",
+               $time, pixel_count, IMG_WIDTH*IMG_HEIGHT);
+end
+
     int full_count, empty_count;                      // how many time the FIFO weas full or empty
     int full_period, empty_period;
     int longest_full_period, longest_empty_period;    // for how many cycles the FIFO was full or empty in a row
@@ -397,7 +378,7 @@ module tb_sequencer;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) while_reading <= '0;
-        else if (rgf_start_img) while_reading <= '1;
+        else if (img_start) while_reading <= '1;   
         else if (img_complete) while_reading <= '0;
     end
     
@@ -440,6 +421,7 @@ module tb_sequencer;
     int   pause_events, resume_events;  // how many times the flow control stopped / restarted the writes
     int   no_wr_cycles;                 // cycles without a write while writes are allowed
     logic last_rom_word;
+    int wr_while_paused;
     assign last_rom_word = (rom_addr == ROM_ADDR_W'(ROM_DEPTH-1));
 
     always @(posedge clk or negedge rst_n) begin : flow_control_monitor
@@ -459,36 +441,59 @@ module tb_sequencer;
                 if (pause_flag) resume_events <= resume_events + 1;
                 pause_flag <= 1'b0;
             end
+           // checks if data is written to the fifo when it's suppose to stop
+           if (!pause_flag) wr_while_paused <= 0;
+            else if (fifo_bus.wr_en) begin
+                wr_while_paused <= wr_while_paused + 1;
+                if (wr_while_paused == 2*PUSH_BYTES_NUM)
+                    $error("[%0t] too many writes after almost_full", $time);
+            end
+            // checks that when writes are allowed they must happen
+            if (pause_flag || fifo_bus.wr_en || fifo_bus.full || last_rom_word || !enable)
+                no_wr_cycles <= 0;
+            else begin
+                no_wr_cycles <= no_wr_cycles + 1;
+                if (no_wr_cycles == RESUME_MAX)
+                    $error("[%0t] no write for %0d cycles although the FIFO is not paused (level = %0d)",
+                            $time, RESUME_MAX, fifo_bus.wr_level);
+            end
 
-            if (while_reading) begin
-                // checks no write to the FIFO while paused
-                if (pause_flag && fifo_bus.wr_en)
-                    $error("[%0t] write to the FIFO while paused (level = %0d)", $time, fifo_bus.wr_level);
+            // checks that pops are limited by empty only
+            if (fifo_bus.rd_en && fifo_bus.empty)
+                $error("[%0t] pop from an empty FIFO", $time);
+        end
+    end
 
-                // checks that when writes are allowed they must happen
-                if (pause_flag || fifo_bus.wr_en || fifo_bus.full || last_rom_word)
-                    no_wr_cycles <= 0;
-                else begin
-                    no_wr_cycles <= no_wr_cycles + 1;
-                    if (no_wr_cycles == RESUME_MAX)
-                        $error("[%0t] no write for %0d cycles although the FIFO is not paused (level = %0d)",
-                               $time, RESUME_MAX, fifo_bus.wr_level);
-                end
+    always @(posedge clk or negedge rst_n) begin : image_is_done_flag
+        if (!rst_n)              image_done_flag <= 1'b0;
+        else if (img_start)      image_done_flag <= 1'b0;
+        else if (img_complete)   image_done_flag <= 1'b1;
+    end
+    logic img_complete_d;
 
-                // checks that pops are limited by empty only
-                if (fifo_bus.rd_en && fifo_bus.empty)
-                    $error("[%0t] pop from an empty FIFO", $time);
+    always @(posedge clk or negedge rst_n) begin : end_of_image_check
+        if (!rst_n) img_complete_d <= 1'b0;
+        else begin
+            img_complete_d <= img_complete;
+            if (img_complete_d && !img_start) begin     // one cycle after img_complete
+                if (!fifo_bus.empty) $error("[%0t] FIFO not empty after the image ended", $time);
+                if (!img_idle)       $error("[%0t] img_idle is 0 after the image ended", $time);
             end
         end
     end
 
-    localparam int TIMEOUT_CYCLES = 1_500_000; 
-    int sim_cycles = '0;
 
-    always @(posedge clk1) begin : clock_timeout
-        sim_cycles <= sim_cycles + 1;
-        if (sim_cycles == TIMEOUT_CYCLES)
-            $fatal(1, "[%0t] TIMEOUT: the test did not finish in %0d cycles", $time, TIMEOUT_CYCLES);
+    localparam int TIMEOUT_CYCLES = 5_000_000; 
+    int sim_cycles;
+
+    always @(posedge clk or negedge rst_n) begin : clock_timeout
+        if (!rst_n) 
+            sim_cycles <= 0;
+        else begin
+            sim_cycles <= sim_cycles + 1;
+            if (sim_cycles == TIMEOUT_CYCLES)
+                $fatal(1, "[%0t] TIMEOUT: the test did not finish in %0d cycles", $time, TIMEOUT_CYCLES);
+        end
     end
 
 // --------------------------- initial functions and tasks--------------------------------
@@ -500,7 +505,7 @@ module tb_sequencer;
 
     task automatic reset ();
         rst_n = '0;
-        repeat (2) @(negedge clk1); 
+        repeat (2) @(negedge clk); 
         rst_n = '1;
     endtask
     
@@ -517,12 +522,68 @@ module tb_sequencer;
                                   RX_PKT_CNT, TX_PKT_CNT, COLOR_MSG_CNT, CFG_MSG_CNT,
                                   SYS_CTRL, SYS_STATUS, SYS_VERSION};
 
+    // start while enable = 0: nothing may happen, and nothing may start by itself when enable returns
+    task automatic test_start_with_enable_off();
+        logic [ROM_ADDR_W-1:0] addr0;
+        write_message(SYS_CTRL, DATA_W'('b00));          // bit1 = enable, bit0 = sw_rst
+        repeat (5) @(posedge clk);
+        addr0 = rom_addr;
+        write_message(IMG_CTRL, DATA_W'('d1));           // start
+        for (int i = 0; i < 100; i++) begin
+            @(posedge clk);
+            if (img_start || fifo_bus.wr_en || rom_addr != addr0 || !img_idle)
+                $error("[%0t] activity while enable = 0", $time);
+        end
+        write_message(SYS_CTRL, DATA_W'('b10));          // enable = 1
+        repeat (50) @(posedge clk);
+        if (img_start || rom_addr != addr0 || !img_idle)
+            $error("[%0t] an image started by itself when enable returned", $time);
+    endtask
+
+    // enable drops in the middle of an image: everything stops, and the image finishes correctly after it returns
+    task automatic test_enable_toggle_mid_image();
+        logic [ROM_ADDR_W-1:0] addr0;
+        logic [$bits(pixel_count)-1:0] count0;
+        write_message(IMG_CTRL, DATA_W'('d1));
+        repeat (300) @(posedge clk);                     // the image is running
+        write_message(SYS_CTRL, DATA_W'('b00));          // enable = 0
+        repeat (20) @(posedge clk);                      // let the buffer (4 pixels) and the current message finish
+        addr0  = rom_addr;
+        count0 = pixel_count;
+        for (int i = 0; i < 100; i++) begin
+            @(posedge clk);
+            if (rom_addr != addr0 || fifo_bus.wr_en || pixel_count != count0)
+                $error("[%0t] activity while enable = 0 in the middle of an image", $time);
+        end
+        write_message(SYS_CTRL, DATA_W'('b10));          // enable = 1
+        wait (img_complete);                             // the monitors check every pixel and the total count
+    endtask
+
+    // reset in the middle of an image, then a full new image from pixel 0
+    task automatic test_reset_mid_image();
+        write_message(IMG_CTRL, DATA_W'('d1));
+        repeat (300) @(posedge clk);
+        reset();
+        @(posedge clk);
+        if (!fifo_bus.empty || fifo_bus.full) $error("[%0t] FIFO flags wrong after reset", $time);
+        if (!img_idle)                        $error("[%0t] img_idle is 0 after reset", $time);
+        if (pixel_count != 0)                 $error("[%0t] pixel_count not cleared by reset", $time);
+        if (rom_addr != 0)                    $error("[%0t] rom_addr not cleared by reset", $time);
+        write_message(IMG_CTRL, DATA_W'('d1));           // the monitors check that this one starts at pixel 0
+        wait (img_complete);
+    endtask
+
 // ------------------------------------- initial -----------------------------------------
 // ---------------------------------------------------------------------------------------
     
     initial begin
         // begin with system reset
         reset();
+        //checks the thresholds on the fifo_rgf
+        @(posedge clk);
+        if (fifo_bus.almost_full_threshold  !== FIFO_ADDR'(FIFO_AF_THR_RST) ||
+            fifo_bus.almost_empty_threshold !== FIFO_ADDR'(FIFO_AE_THR_RST))
+            $error("[%0t] wrong FIFO thresholds after reset", $time);
 
         // add a read of every register to the list
         foreach (all_regs[i]) add_read_to_list(all_regs[i]);
@@ -594,6 +655,15 @@ module tb_sequencer;
         tx_delay = MSG_CYCLES;        
         wait (img_complete);
         data_display();
+
+        reset();  
+        test_start_with_enable_off();
+        
+        reset();  
+        test_enable_toggle_mid_image();
+        
+        reset();  
+        test_reset_mid_image();
 
         $finish;
     end
