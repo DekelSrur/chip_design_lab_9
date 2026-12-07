@@ -1,8 +1,17 @@
 `timescale 1ns/1ps
-//FIFO RGF - sequencer TX image FIFO register file
-//0x000C FIFO_CFG    (RW)       : [2:0] almost_full_thr  [5:3] almost_empty_thr
-//0x0010 FIFO_STATUS (RO + R0C) : [3:0] level  [4] full  [5] empty  [6] almost_full
-//                                [7] almost_empty (RO)  [8] overflow  [9] underflow
+//FIFO RGF - async FIFO register file (Lab 9, FIFO_DEPTH = 16)
+//0x000C FIFO_CFG    (RW)       : [3:0] almost_full_thr  [7:4] almost_empty_thr
+//0x0010 FIFO_STATUS (RO + R0C) : [4:0] level  [5] full  [6] empty  [7] almost_full
+//                                [8] almost_empty (RO)  [9] overflow  [10] underflow
+//
+//Clock domains: fifo_rgf runs on clk (the FIFO read side). From the async FIFO:
+//  read side  (no sync needed) : rd_level, empty, underflow
+//  write side (synchronized)   : full, almost_full, almost_empty - 2-FF (sync_ndff)
+//                                overflow                        - pulse synchronizer
+//TODO (next lab, two clocks): the thresholds almost_full_thr / almost_empty_thr go from clk
+//  to the FIFO write side (clk_ROM) without a synchronizer. They are multi-bit and change rarely,
+//  so they need a mux synchronizer (a 2-FF "new value" flag, then load the whole value on clk_ROM),
+//  and the clk_ROM side needs its own reset. In Lab 9 clk_ROM = clk, so this is not a bug yet.
 
 module fifo_rgf 
     import pkg_rgf::*;
@@ -24,6 +33,7 @@ module fifo_rgf
     logic status_rd;
     logic fifo_full_sync;
     logic almost_full_sync;
+    logic almost_empty_sync;
     logic overflow_sync;
 
     assign fifo_bus.almost_full_threshold  = almost_full_thr_q;
@@ -47,7 +57,7 @@ module fifo_rgf
                             almost_full_thr: almost_full_thr_q};
 
     assign fifo_status_reg = '{rsvd: '0, underflow_q: underflow_q, overflow_q: overflow_q,
-                               almost_empty: fifo_bus.almost_empty, almost_full: almost_full_sync,
+                               almost_empty: almost_empty_sync, almost_full: almost_full_sync,
                                empty: fifo_bus.empty, full: fifo_full_sync, level: fifo_bus.rd_level};
 
     assign fifo_cfg_wdata = fifo_cfg_reg_t'(bus.wdata);
@@ -64,7 +74,7 @@ module fifo_rgf
         end
     end
 
-//2FF sync - for full and almost_full indicators
+//2FF sync - for full, almost_full and almost_empty (computed on the FIFO write side)
     sync_ndff full_2ff_sync (
         .clk(clk), .rst_n(rst_n), 
         .d(fifo_bus.full), .q(fifo_full_sync)
@@ -73,6 +83,11 @@ module fifo_rgf
     sync_ndff almost_full_2ff_sync(
         .clk(clk), .rst_n(rst_n), 
         .d(fifo_bus.almost_full), .q(almost_full_sync)
+    );
+
+    sync_ndff almost_empty_2ff_sync(
+        .clk(clk), .rst_n(rst_n),
+        .d(fifo_bus.almost_empty), .q(almost_empty_sync)
     );
 
 //pulse sync - for the overflow signal
