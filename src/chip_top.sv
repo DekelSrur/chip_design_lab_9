@@ -24,10 +24,6 @@ module chip_top
     logic enable;                           //SYS_CTRL.enable
     logic rxd_s;                            //synchronized uart rx line
     logic cts_s;                            //synchronized uart cts line
-<<<<<<< Updated upstream
-=======
-
->>>>>>> Stashed changes
     //rx path
     logic [BYTE-1:0] rx_byte;               //byte from RX_fsm (PHY)
     logic rx_ready;                         //1-cycle pulse: new byte
@@ -96,10 +92,6 @@ module chip_top
         .rxd_s(rxd_s), .cts_s(cts_s)
     );
 
-<<<<<<< Updated upstream
-=======
-    
->>>>>>> Stashed changes
 //uart rx: PHY and MAC
     RX_fsm #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_rx_fsm (
         .clk(clk), .rst_n(rst_n), .rx(rxd_s), .seq_busy(seq_busy),
