@@ -24,8 +24,6 @@ module chip_top
     logic enable;                           //SYS_CTRL.enable
     logic rxd_s;                            //synchronized uart rx line
     logic cts_s;                            //synchronized uart cts line
-    logic arst_n;
-    logic soft_rst;
     //rx path
     logic [BYTE-1:0] rx_byte;               //byte from RX_fsm (PHY)
     logic rx_ready;                         //1-cycle pulse: new byte
@@ -74,6 +72,12 @@ module chip_top
     logic tx_valid;                         //sequencer -> tx_fsm, 1-cycle pulse: tx_msg is ready
     logic msg_done;                         //tx_fsm -> sequencer, 1-cycle pulse: the 16 bytes were sent
 
+//master reset synchronizer: hardware reset (cpu_resetn only), used by sys_rgf
+    rst_sync u_hw_rst_sync (
+        .clk(clk), .arst_n(cpu_resetn), .soft_rst(1'b0),
+        .rst_n(hw_rst_n)
+    );
+
 //system reset: the hardware reset, plus a synchronous restart on sw_rst
     rst_sync u_sys_rst_sync (
         .clk(clk), .arst_n(cpu_resetn), .soft_rst(sw_rst),
@@ -88,14 +92,6 @@ module chip_top
         .rxd_s(rxd_s), .cts_s(cts_s)
     );
 
-    assign arst_n = cpu_resetn;
-    assign soft_rst = sw_rst;
-//reset synchronizer
-    rst_sync u_rst_sync (
-        .clk(clk), 
-        .arst_n(arst_n), .soft_rst(soft_rst),
-        .rst_n(rst_n)
-    );
 //uart rx: PHY and MAC
     RX_fsm #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_rx_fsm (
         .clk(clk), .rst_n(rst_n), .rx(rxd_s), .seq_busy(seq_busy),
