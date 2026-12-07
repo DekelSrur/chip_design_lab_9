@@ -4,7 +4,7 @@ module img_reader
     import pkg_sys::*;
     (
     input logic  wclk, wrst_n,    // write clock and reset (to the FIFO)
-    input logic img_start,          // start image transfer (from the sequencer)
+    input logic img_start,          // accepted start from the sequencer (IMG_CTRL.start && enable && idle)
     input logic enable,             // 1 = ROM reads enabled from sys_rgf (SYS_CTRL.enable)
     input  logic [PUSH_WIDTH-1:0] rom_red_data,      // {R0,R1,R2,R3} from the ROM
     input  logic [PUSH_WIDTH-1:0] rom_green_data,    // {G0,G1,G2,G3}
